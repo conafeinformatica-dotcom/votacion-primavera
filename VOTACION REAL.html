@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reina de la Primavera</title>
+
+<!-- Firebase v8 (solo UNA vez) -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI', Arial;
+    background:linear-gradient(270deg,#ffe4ec,#ffd6e7,#fff0f5);
+}
+.container{
+    max-width:500px;
+    margin:20px auto;
+    background:white;
+    border-radius:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    overflow:hidden;
+}
+.header{
+    background:#ffb6c1;
+    color:white;
+    text-align:center;
+    padding:25px;
+}
+.participantes{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+    padding:20px;
+}
+.card{
+    background:#ffe4ec;
+    padding:20px;
+    border-radius:15px;
+    text-align:center;
+    cursor:pointer;
+    transition:transform .2s;
+}
+.card:hover{
+    transform:scale(1.05);
+}
+.card.center{
+    grid-column:1/3;
+    max-width:60%;
+    margin:auto;
+}
+.nombre{font-weight:bold;color:#d63384}
+.votos{margin-top:5px}
+</style>
+
+<script>
+// 🔥 CONFIG FIREBASE (UNA SOLA VEZ)
+var firebaseConfig = {
+  apiKey: "AIzaSyB9UkoYFYGHaHsLxWoX9YLMygDzeMm_ZoM",
+  authDomain: "votacion-primavera.firebaseapp.com",
+  databaseURL: "https://votacion-primavera-default-rtdb.firebaseio.com",
+  projectId: "votacion-primavera",
+  storageBucket: "votacion-primavera.firebasestorage.app",
+  messagingSenderId: "107502755627",
+  appId: "1:107502755627:web:aaf08c24fb55b84616ef6e"
+};
+
+// INICIALIZAR (solo una vez)
+firebase.initializeApp(firebaseConfig);
+var db = firebase.database();
+
+// MENSAJES RANDOM
+function mensajeRandom(nombre){
+    const mensajes = [
+        "¿Verdad que vas a votar por mí? 😍",
+        "No me dejes sin tu voto 🙏",
+        "Soy tu mejor opción 😌",
+        "Ese clic cuenta mucho 💖",
+        "Confío en ti 👀"
+    ];
+    alert(nombre + ": " + mensajes[Math.floor(Math.random()*mensajes.length)]);
+}
+
+// VOTAR (1 vez por usuario)
+function votar(nombre){
+    const yaVoto = localStorage.getItem('yaVoto');
+
+    if(yaVoto){
+        alert('Ya votaste 😅');
+        return;
+    }
+
+    const ref = db.ref('votos/'+nombre);
+
+    ref.transaction(function(current){
+        return (current || 0) + 1;
+    });
+
+    localStorage.setItem('yaVoto', true);
+
+    mensajeRandom(nombre);
+}
+
+// ESCUCHAR VOTOS EN TIEMPO REAL
+function escuchar(){
+    ['Josselyn','Ximena','Angelita'].forEach(function(nombre){
+        db.ref('votos/'+nombre).on('value', function(snap){
+            document.getElementById('v'+nombre).innerText = snap.val() || 0;
+        });
+    });
+}
+
+window.onload = escuchar;
+</script>
+
+</head>
+<body>
+
+<div class="container">
+
+<div class="header">
+<h2>🌸 Reina de la Primavera 🌸</h2>
+<p>Participantes</p>
+</div>
+
+<div class="participantes">
+    <div class="card" onclick="votar('Josselyn')">
+        <div class="nombre">Josselyn</div>
+        <div class="votos">Votos: <span id="vJosselyn">0</span></div>
+    </div>
+
+    <div class="card" onclick="votar('Ximena')">
+        <div class="nombre">Ximena</div>
+        <div class="votos">Votos: <span id="vXimena">0</span></div>
+    </div>
+
+    <div class="card center" onclick="votar('Angelita')">
+        <div class="nombre">Angelita</div>
+        <div class="votos">Votos: <span id="vAngelita">0</span></div>
+    </div>
+</div>
+
+</div>
+
+</body>
+</html>
